@@ -1,0 +1,29 @@
+[
+    {
+        "id": 0,
+        "brand": "Škoda",
+        "model": "Octavia",
+        "year": 2020,
+        "price": 450000,
+        "color": "Bílá",
+        "mileage": 45000
+    },
+    {
+        "id": 1,
+        "brand": "Volkswagen",
+        "model": "Golf",
+        "year": 2019,
+        "price": 380000,
+        "color": "Černá",
+        "mileage": 62000
+    },
+    {
+        "id": 2,
+        "brand": "BMW",
+        "model": "320d",
+        "year": 2005,
+        "price": 720000.0,
+        "color": "Modrá",
+        "mileage": 28000
+    }
+]
