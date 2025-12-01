@@ -1,0 +1,11 @@
+[
+    {
+        "id": 1,
+        "brand": "Škoda",
+        "model": "Superb",
+        "year": 2022,
+        "price": 650000,
+        "color": "Černá",
+        "mileage": 12000
+    }
+]

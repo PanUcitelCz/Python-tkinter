@@ -12,7 +12,7 @@ Aplikace demonstruje:
 - Persistenci dat pomocí JSON
 """
 
-from ui.main_window import MainWindow
+from view.main_window import MainWindow
 
 
 def main():

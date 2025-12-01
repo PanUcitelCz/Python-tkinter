@@ -22,6 +22,943 @@ Vytvoříme aplikaci pro správu autobazaru, která umožní:
 
 ---
 
+## 🗺️ Plán vývoje - Krok za krokem s testováním v UI
+
+> **DŮLEŽITÉ:** Nepíšeme celou aplikaci najednou! Po každém kroku **TESTUJEME přímo v aplikaci**, zda vše funguje správně. Studenti vidí, jak aplikace postupně roste.
+
+### Přehled kroků
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│              PLÁN VÝVOJE APLIKACE - UI FIRST                     │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  KROK 1: Prázdná tabulka                                        │
+│     └── Vytvoříme UI s prázdnou tabulkou                        │
+│     └── TEST: Spustíme aplikaci → vidíme prázdnou tabulku       │
+│                                                                  │
+│  KROK 2: Napojení JSON dat                                      │
+│     └── Připravíme JSON soubor s daty                           │
+│     └── Tabulka načte a zobrazí data z JSON                     │
+│     └── TEST: Spustíme aplikaci → vidíme data v tabulce         │
+│                                                                  │
+│  KROK 3: Model Car + Přidávání aut                              │
+│     └── Vytvoříme třídu Car                                     │
+│     └── Přidáme formulář pro přidání auta                       │
+│     └── TEST: Přidáme auto → objeví se v tabulce i v JSON       │
+│                                                                  │
+│  KROK 4: Editace a mazání                                       │
+│     └── Přidáme možnost editovat auto                           │
+│     └── Přidáme možnost smazat auto                             │
+│     └── TEST: Upravíme/smažeme auto → změny se projeví          │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Vizualizace růstu aplikace
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                JAK APLIKACE POSTUPNĚ ROSTE                       │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  KROK 1: Prázdná tabulka                                        │
+│  ┌─────────────────────────────────────────┐                    │
+│  │  🚗 Autobazar                      ─ □ X │                    │
+│  ├─────────────────────────────────────────┤                    │
+│  │  ID │ Značka │ Model │ Rok │ Cena │ ... │                    │
+│  │─────┼────────┼───────┼─────┼──────┼─────│                    │
+│  │     │        │       │     │      │     │  ← Prázdné!        │
+│  │     │        │       │     │      │     │                    │
+│  └─────────────────────────────────────────┘                    │
+│                                                                  │
+│  KROK 2: Data z JSON                                            │
+│  ┌─────────────────────────────────────────┐                    │
+│  │  🚗 Autobazar                      ─ □ X │                    │
+│  ├─────────────────────────────────────────┤                    │
+│  │  ID │ Značka │ Model   │ Rok  │ Cena    │                    │
+│  │─────┼────────┼─────────┼──────┼─────────│                    │
+│  │  0  │ Škoda  │ Octavia │ 2020 │ 450 000 │  ← Data z JSON!    │
+│  │  1  │ BMW    │ X5      │ 2021 │ 720 000 │                    │
+│  └─────────────────────────────────────────┘                    │
+│                                                                  │
+│  KROK 3: Tlačítko přidat                                        │
+│  ┌─────────────────────────────────────────┐                    │
+│  │  🚗 Autobazar                      ─ □ X │                    │
+│  ├─────────────────────────────────────────┤                    │
+│  │  [➕ Přidat auto]                        │  ← Nové tlačítko! │
+│  │─────────────────────────────────────────│                    │
+│  │  ID │ Značka │ Model   │ Rok  │ Cena    │                    │
+│  │─────┼────────┼─────────┼──────┼─────────│                    │
+│  │  0  │ Škoda  │ Octavia │ 2020 │ 450 000 │                    │
+│  │  1  │ BMW    │ X5      │ 2021 │ 720 000 │                    │
+│  │  2  │ Audi   │ A4      │ 2022 │ 890 000 │  ← Nově přidané!  │
+│  └─────────────────────────────────────────┘                    │
+│                                                                  │
+│  KROK 4: Kompletní aplikace                                     │
+│  ┌─────────────────────────────────────────┐                    │
+│  │  🚗 Autobazar                      ─ □ X │                    │
+│  ├─────────────────────────────────────────┤                    │
+│  │  [➕ Přidat] [✏️ Upravit] [🗑️ Smazat]   │  ← Všechna tlač.! │
+│  │─────────────────────────────────────────│                    │
+│  │  ID │ Značka │ Model   │ Rok  │ Cena    │                    │
+│  │─────┼────────┼─────────┼──────┼─────────│                    │
+│  │  0  │ Škoda  │ Octavia │ 2020 │ 450 000 │                    │
+│  │  1  │ BMW    │ X5      │ 2021 │ 720 000 │                    │
+│  └─────────────────────────────────────────┘                    │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 📋 KROK 1: Vytvoření prázdné tabulky
+
+**Cíl:** Zobrazit okno aplikace s prázdnou tabulkou
+
+**Co vytvoříme:**
+- `main.py` - vstupní bod
+- `view/__init__.py` - inicializace balíčku
+- `ui/car_table.py` - komponenta tabulky
+- `view/main_window.py` - hlavní okno
+
+### 1.1 Vytvoříme soubor `main.py`:
+
+```python
+from ui.main_window import MainWindow
+
+
+def main():
+    app = MainWindow()
+    app.run()
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### 1.2 Vytvoříme složku `ui` a soubor `view/__init__.py`:
+
+```python
+# Zatím prázdný, později doplníme
+```
+
+### 1.3 Vytvoříme komponentu tabulky `ui/car_table.py`:
+
+```python
+import tkinter as tk
+from tkinter import ttk
+
+
+class CarTable(ttk.Frame):
+    """
+    Komponenta tabulky pro zobrazení automobilů.
+    Zatím je prázdná - data přidáme v dalším kroku.
+    """
+    
+    COLUMNS = ('id', 'brand', 'model', 'year', 'price', 'color', 'mileage')
+    COLUMN_NAMES = {
+        'id': 'ID',
+        'brand': 'Značka',
+        'model': 'Model',
+        'year': 'Rok',
+        'price': 'Cena (Kč)',
+        'color': 'Barva',
+        'mileage': 'Najeto (km)'
+    }
+    
+    def __init__(self, parent):
+        super().__init__(parent)
+        self._create_widgets()
+        self._configure_columns()
+    
+    def _create_widgets(self):
+        """Vytvoří tabulku a scrollbar."""
+        # Nastavení stylu
+        style = ttk.Style()
+        style.configure("Treeview", rowheight=30, font=('Segoe UI', 10))
+        style.configure("Treeview.Heading", font=('Segoe UI', 10, 'bold'))
+        
+        # Vytvoření tabulky
+        self.tree = ttk.Treeview(
+            self,
+            columns=self.COLUMNS,
+            show='headings',
+            selectmode='browse'
+        )
+        
+        # Scrollbar
+        self.scrollbar = ttk.Scrollbar(
+            self,
+            orient=tk.VERTICAL,
+            command=self.tree.yview
+        )
+        self.tree.configure(yscrollcommand=self.scrollbar.set)
+        
+        # Rozmístění
+        self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+    
+    def _configure_columns(self):
+        """Nastaví hlavičky sloupců."""
+        column_widths = {
+            'id': 50, 'brand': 100, 'model': 100, 
+            'year': 60, 'price': 100, 'color': 80, 'mileage': 100
+        }
+        
+        for col in self.COLUMNS:
+            self.tree.heading(col, text=self.COLUMN_NAMES[col])
+            self.tree.column(col, width=column_widths.get(col, 100), anchor=tk.CENTER)
+```
+
+### 1.4 Vytvoříme hlavní okno `view/main_window.py`:
+
+```python
+import tkinter as tk
+from tkinter import ttk
+from ui.car_table import CarTable
+
+
+class MainWindow:
+    """
+    Hlavní okno aplikace - KROK 1.
+    Zobrazuje pouze prázdnou tabulku.
+    """
+    
+    def __init__(self):
+        self.root = tk.Tk()
+        self._configure_window()
+        self._create_widgets()
+    
+    def _configure_window(self):
+        """Nastaví vlastnosti okna."""
+        self.root.title("🚗 Autobazar - MVVM Demo")
+        self.root.geometry("900x600")
+        self.root.minsize(800, 500)
+    
+    def _create_widgets(self):
+        """Vytvoří widgety okna."""
+        # Hlavní kontejner
+        main_frame = ttk.Frame(self.root, padding=20)
+        main_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Nadpis
+        title = ttk.Label(
+            main_frame, 
+            text="🚗 Autobazar Manager",
+            font=('Segoe UI', 18, 'bold')
+        )
+        title.pack(pady=(0, 20))
+        
+        # Tabulka (zatím prázdná)
+        table_frame = ttk.LabelFrame(main_frame, text="Seznam automobilů", padding=10)
+        table_frame.pack(fill=tk.BOTH, expand=True)
+        
+        self.table = CarTable(table_frame)
+        self.table.pack(fill=tk.BOTH, expand=True)
+        
+        # Informační text
+        info = ttk.Label(
+            main_frame,
+            text="📝 Tabulka je zatím prázdná. V dalším kroku načteme data z JSON.",
+            font=('Segoe UI', 10)
+        )
+        info.pack(pady=(10, 0))
+    
+    def run(self):
+        """Spustí aplikaci."""
+        self.root.mainloop()
+```
+
+### ✅ TEST KROKU 1 - Spusťte aplikaci:
+
+```bash
+python main.py
+```
+
+**Co byste měli vidět:**
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  🚗 Autobazar - MVVM Demo                                  ─ □ X │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│              🚗 Autobazar Manager                               │
+│                                                                  │
+│  ┌─ Seznam automobilů ────────────────────────────────────────┐ │
+│  │                                                             │ │
+│  │  ID │ Značka │ Model │ Rok │ Cena (Kč) │ Barva │ Najeto   │ │
+│  │─────┼────────┼───────┼─────┼───────────┼───────┼──────────│ │
+│  │     │        │       │     │           │       │          │ │
+│  │                    (prázdná tabulka)                       │ │
+│  │     │        │       │     │           │       │          │ │
+│  │                                                             │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                                                                  │
+│  📝 Tabulka je zatím prázdná. V dalším kroku načteme data z JSON.│
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**✅ Pokud vidíte prázdnou tabulku → KROK 1 je hotový! Pokračujeme na KROK 2.**
+
+---
+
+## 📋 KROK 2: Napojení JSON dat
+
+**Cíl:** Tabulka zobrazí data načtená z JSON souboru
+
+**Co vytvoříme/upravíme:**
+- `data/cars.json` - soubor s testovacími daty
+- `ui/car_table.py` - přidáme metodu `refresh()`
+- `view/main_window.py` - načteme data a zobrazíme v tabulce
+
+### 2.1 Vytvoříme složku `data` a soubor `data/cars.json`:
+
+```json
+[
+    {
+        "id": 0,
+        "brand": "Škoda",
+        "model": "Octavia",
+        "year": 2020,
+        "price": 450000,
+        "color": "Bílá",
+        "mileage": 45000
+    },
+    {
+        "id": 1,
+        "brand": "Volkswagen",
+        "model": "Golf",
+        "year": 2019,
+        "price": 380000,
+        "color": "Černá",
+        "mileage": 62000
+    },
+    {
+        "id": 2,
+        "brand": "BMW",
+        "model": "320d",
+        "year": 2021,
+        "price": 720000,
+        "color": "Modrá",
+        "mileage": 28000
+    }
+]
+```
+
+### 2.2 Upravíme `ui/car_table.py` - přidáme metodu pro načtení dat:
+
+```python
+import tkinter as tk
+from tkinter import ttk
+
+
+class CarTable(ttk.Frame):
+    """
+    Komponenta tabulky pro zobrazení automobilů.
+    KROK 2: Přidána metoda refresh() pro zobrazení dat.
+    """
+    
+    COLUMNS = ('id', 'brand', 'model', 'year', 'price', 'color', 'mileage')
+    COLUMN_NAMES = {
+        'id': 'ID',
+        'brand': 'Značka',
+        'model': 'Model',
+        'year': 'Rok',
+        'price': 'Cena (Kč)',
+        'color': 'Barva',
+        'mileage': 'Najeto (km)'
+    }
+    
+    def __init__(self, parent):
+        super().__init__(parent)
+        self._create_widgets()
+        self._configure_columns()
+    
+    def _create_widgets(self):
+        """Vytvoří tabulku a scrollbar."""
+        style = ttk.Style()
+        style.configure("Treeview", rowheight=30, font=('Segoe UI', 10))
+        style.configure("Treeview.Heading", font=('Segoe UI', 10, 'bold'))
+        
+        self.tree = ttk.Treeview(
+            self,
+            columns=self.COLUMNS,
+            show='headings',
+            selectmode='browse'
+        )
+        
+        self.scrollbar = ttk.Scrollbar(
+            self,
+            orient=tk.VERTICAL,
+            command=self.tree.yview
+        )
+        self.tree.configure(yscrollcommand=self.scrollbar.set)
+        
+        self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+    
+    def _configure_columns(self):
+        """Nastaví hlavičky sloupců."""
+        column_widths = {
+            'id': 50, 'brand': 100, 'model': 100, 
+            'year': 60, 'price': 100, 'color': 80, 'mileage': 100
+        }
+        
+        for col in self.COLUMNS:
+            self.tree.heading(col, text=self.COLUMN_NAMES[col])
+            self.tree.column(col, width=column_widths.get(col, 100), anchor=tk.CENTER)
+    
+    # NOVÁ METODA - KROK 2
+    def refresh(self, cars_data: list):
+        """
+        Obnoví data v tabulce.
+        
+        Args:
+            cars_data: Seznam slovníků s daty automobilů
+        """
+        # Smažeme existující řádky
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+        
+        # Vložíme nová data
+        for car in cars_data:
+            values = (
+                car['id'],
+                car['brand'],
+                car['model'],
+                car['year'],
+                f"{car['price']:,.0f}".replace(',', ' '),
+                car['color'],
+                f"{car['mileage']:,}".replace(',', ' ')
+            )
+            self.tree.insert('', tk.END, values=values)
+```
+
+### 2.3 Upravíme `view/main_window.py` - načteme data z JSON:
+
+```python
+import tkinter as tk
+from tkinter import ttk
+import json
+from ui.car_table import CarTable
+
+
+class MainWindow:
+    """
+    Hlavní okno aplikace - KROK 2.
+    Načítá a zobrazuje data z JSON souboru.
+    """
+    
+    def __init__(self):
+        self.root = tk.Tk()
+        self._configure_window()
+        self._create_widgets()
+        self._load_data()  # NOVÉ - načteme data
+    
+    def _configure_window(self):
+        """Nastaví vlastnosti okna."""
+        self.root.title("🚗 Autobazar - MVVM Demo")
+        self.root.geometry("900x600")
+        self.root.minsize(800, 500)
+    
+    def _create_widgets(self):
+        """Vytvoří widgety okna."""
+        main_frame = ttk.Frame(self.root, padding=20)
+        main_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Nadpis se statistikou
+        header_frame = ttk.Frame(main_frame)
+        header_frame.pack(fill=tk.X, pady=(0, 20))
+        
+        title = ttk.Label(
+            header_frame, 
+            text="🚗 Autobazar Manager",
+            font=('Segoe UI', 18, 'bold')
+        )
+        title.pack(side=tk.LEFT)
+        
+        self.stats_label = ttk.Label(
+            header_frame,
+            text="",
+            font=('Segoe UI', 11)
+        )
+        self.stats_label.pack(side=tk.RIGHT)
+        
+        # Tabulka
+        table_frame = ttk.LabelFrame(main_frame, text="Seznam automobilů", padding=10)
+        table_frame.pack(fill=tk.BOTH, expand=True)
+        
+        self.table = CarTable(table_frame)
+        self.table.pack(fill=tk.BOTH, expand=True)
+    
+    # NOVÁ METODA - KROK 2
+    def _load_data(self):
+        """Načte data z JSON souboru a zobrazí v tabulce."""
+        try:
+            with open('data/cars.json', 'r', encoding='utf-8') as file:
+                cars_data = json.load(file)
+            
+            # Zobrazíme data v tabulce
+            self.table.refresh(cars_data)
+            
+            # Aktualizujeme statistiku
+            total_value = sum(car['price'] for car in cars_data)
+            self.stats_label.configure(
+                text=f"Počet vozidel: {len(cars_data)} | Celková hodnota: {total_value:,.0f} Kč".replace(',', ' ')
+            )
+        except FileNotFoundError:
+            self.stats_label.configure(text="⚠️ Soubor data/cars.json nenalezen!")
+    
+    def run(self):
+        """Spustí aplikaci."""
+        self.root.mainloop()
+```
+
+### ✅ TEST KROKU 2 - Spusťte aplikaci:
+
+```bash
+python main.py
+```
+
+**Co byste měli vidět:**
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  🚗 Autobazar - MVVM Demo                                  ─ □ X │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  🚗 Autobazar Manager     Počet vozidel: 3 | Celková hodnota: ...│
+│                                                                  │
+│  ┌─ Seznam automobilů ────────────────────────────────────────┐ │
+│  │                                                             │ │
+│  │  ID │ Značka     │ Model   │ Rok  │ Cena (Kč) │ Barva │ km │ │
+│  │─────┼────────────┼─────────┼──────┼───────────┼───────┼────│ │
+│  │  0  │ Škoda      │ Octavia │ 2020 │ 450 000   │ Bílá  │ 45k│ │
+│  │  1  │ Volkswagen │ Golf    │ 2019 │ 380 000   │ Černá │ 62k│ │
+│  │  2  │ BMW        │ 320d    │ 2021 │ 720 000   │ Modrá │ 28k│ │
+│  │                                                             │ │
+│  └─────────────────────────────────────────────────────────────┘ │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**✅ Pokud vidíte data z JSON v tabulce → KROK 2 je hotový! Pokračujeme na KROK 3.**
+
+---
+
+## 📋 KROK 3: Model Car + Přidávání automobilů
+
+**Cíl:** Vytvořit třídu Car a možnost přidávat nová auta přes formulář
+
+**Co vytvoříme/upravíme:**
+- `models/__init__.py` - inicializace balíčku
+- `models/car.py` - třída Car
+- `data/__init__.py` - inicializace balíčku
+- `data/json_service.py` - služba pro práci s JSON
+- `ui/car_form.py` - formulář pro přidání auta
+- `view/main_window.py` - přidáme tlačítko "Přidat"
+
+### 3.1 Vytvoříme model `models/car.py`:
+
+```python
+class Car:
+    """
+    Třída reprezentující automobil.
+    Každá instance = jeden automobil v autobazaru.
+    """
+    
+    _id_counter = 0
+    
+    def __init__(self, brand: str, model: str, year: int, price: float, 
+                 color: str, mileage: int, car_id: int = None):
+        if car_id is not None:
+            self.id = car_id
+            if car_id >= Car._id_counter:
+                Car._id_counter = car_id + 1
+        else:
+            self.id = Car._id_counter
+            Car._id_counter += 1
+        
+        self.brand = brand
+        self.model = model
+        self.year = year
+        self.price = price
+        self.color = color
+        self.mileage = mileage
+    
+    def to_dict(self) -> dict:
+        """Převede auto na slovník pro uložení do JSON."""
+        return {
+            'id': self.id,
+            'brand': self.brand,
+            'model': self.model,
+            'year': self.year,
+            'price': self.price,
+            'color': self.color,
+            'mileage': self.mileage
+        }
+    
+    @classmethod
+    def from_dict(cls, data: dict) -> 'Car':
+        """Vytvoří auto ze slovníku (z JSON)."""
+        return cls(
+            brand=data['brand'],
+            model=data['model'],
+            year=data['year'],
+            price=data['price'],
+            color=data['color'],
+            mileage=data['mileage'],
+            car_id=data.get('id')
+        )
+    
+    def __str__(self) -> str:
+        return f"{self.brand} {self.model} ({self.year}) - {self.price:,.0f} Kč"
+```
+
+### 3.2 Vytvoříme `models/__init__.py`:
+
+```python
+from models.car import Car
+
+__all__ = ['Car']
+```
+
+### 3.3 Vytvoříme službu `data/json_service.py`:
+
+```python
+import json
+import os
+from typing import List
+from models.car import Car
+
+
+class JsonDataService:
+    """Služba pro ukládání/načítání dat z JSON."""
+    
+    def __init__(self, file_path: str = "data/cars.json"):
+        self.file_path = file_path
+    
+    def get_all_cars(self) -> List[Car]:
+        """Načte všechna auta z JSON."""
+        try:
+            with open(self.file_path, 'r', encoding='utf-8') as file:
+                data = json.load(file)
+                return [Car.from_dict(car_data) for car_data in data]
+        except (FileNotFoundError, json.JSONDecodeError):
+            return []
+    
+    def save_car(self, car: Car):
+        """Uloží nové auto do JSON."""
+        cars = self.get_all_cars()
+        cars.append(car)
+        self._save_all(cars)
+    
+    def _save_all(self, cars: List[Car]):
+        """Uloží všechna auta do JSON."""
+        data = [car.to_dict() for car in cars]
+        with open(self.file_path, 'w', encoding='utf-8') as file:
+            json.dump(data, file, indent=4, ensure_ascii=False)
+```
+
+### 3.4 Vytvoříme `data/__init__.py`:
+
+```python
+from data.json_service import JsonDataService
+
+__all__ = ['JsonDataService']
+```
+
+### 3.5 Vytvoříme formulář `ui/car_form.py`:
+
+```python
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+
+class CarFormDialog(tk.Toplevel):
+    """Dialogové okno pro přidání automobilu."""
+    
+    def __init__(self, parent, on_save=None):
+        super().__init__(parent)
+        self.on_save = on_save
+        self.result = None
+        
+        self.title("Přidat automobil")
+        self.resizable(False, False)
+        self._create_widgets()
+        self._center_window()
+        
+        self.grab_set()
+        self.focus_set()
+    
+    def _create_widgets(self):
+        """Vytvoří formulář."""
+        main_frame = ttk.Frame(self, padding=20)
+        main_frame.pack()
+        
+        # Pole formuláře
+        fields = [
+            ('brand', 'Značka:'),
+            ('model', 'Model:'),
+            ('year', 'Rok výroby:'),
+            ('price', 'Cena (Kč):'),
+            ('color', 'Barva:'),
+            ('mileage', 'Najeto (km):')
+        ]
+        
+        self.entries = {}
+        for i, (name, label) in enumerate(fields):
+            ttk.Label(main_frame, text=label).grid(row=i, column=0, sticky=tk.W, pady=5)
+            entry = ttk.Entry(main_frame, width=30)
+            entry.grid(row=i, column=1, pady=5, padx=(10, 0))
+            self.entries[name] = entry
+        
+        # Tlačítka
+        btn_frame = ttk.Frame(main_frame)
+        btn_frame.grid(row=len(fields), column=0, columnspan=2, pady=(20, 0))
+        
+        ttk.Button(btn_frame, text="Uložit", command=self._on_save).pack(side=tk.LEFT, padx=5)
+        ttk.Button(btn_frame, text="Zrušit", command=self.destroy).pack(side=tk.LEFT, padx=5)
+    
+    def _on_save(self):
+        """Validuje a uloží data."""
+        try:
+            data = {
+                'brand': self.entries['brand'].get().strip(),
+                'model': self.entries['model'].get().strip(),
+                'year': int(self.entries['year'].get()),
+                'price': float(self.entries['price'].get()),
+                'color': self.entries['color'].get().strip(),
+                'mileage': int(self.entries['mileage'].get())
+            }
+            
+            if not all([data['brand'], data['model'], data['color']]):
+                raise ValueError("Vyplňte všechna pole!")
+            
+            self.result = data
+            if self.on_save:
+                self.on_save(data)
+            self.destroy()
+            
+        except ValueError as e:
+            messagebox.showerror("Chyba", str(e), parent=self)
+    
+    def _center_window(self):
+        """Vycentruje okno."""
+        self.update_idletasks()
+        x = (self.winfo_screenwidth() // 2) - (self.winfo_width() // 2)
+        y = (self.winfo_screenheight() // 2) - (self.winfo_height() // 2)
+        self.geometry(f'+{x}+{y}')
+```
+
+### 3.6 Upravíme `view/main_window.py` - přidáme tlačítko:
+
+```python
+import tkinter as tk
+from tkinter import ttk
+from ui.car_table import CarTable
+from ui.car_form import CarFormDialog
+from data.json_service import JsonDataService
+from models.car import Car
+
+
+class MainWindow:
+    """
+    Hlavní okno aplikace - KROK 3.
+    Přidána možnost přidávat nová auta.
+    """
+    
+    def __init__(self):
+        self.root = tk.Tk()
+        self.data_service = JsonDataService()
+        self._configure_window()
+        self._create_widgets()
+        self._refresh_data()
+    
+    def _configure_window(self):
+        self.root.title("🚗 Autobazar - MVVM Demo")
+        self.root.geometry("900x600")
+        self.root.minsize(800, 500)
+    
+    def _create_widgets(self):
+        main_frame = ttk.Frame(self.root, padding=20)
+        main_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Header
+        header_frame = ttk.Frame(main_frame)
+        header_frame.pack(fill=tk.X, pady=(0, 15))
+        
+        title = ttk.Label(header_frame, text="🚗 Autobazar Manager", font=('Segoe UI', 18, 'bold'))
+        title.pack(side=tk.LEFT)
+        
+        self.stats_label = ttk.Label(header_frame, text="", font=('Segoe UI', 11))
+        self.stats_label.pack(side=tk.RIGHT)
+        
+        # NOVÉ - Toolbar s tlačítkem
+        toolbar = ttk.Frame(main_frame)
+        toolbar.pack(fill=tk.X, pady=(0, 10))
+        
+        self.add_btn = ttk.Button(
+            toolbar,
+            text="➕ Přidat auto",
+            command=self._on_add_car
+        )
+        self.add_btn.pack(side=tk.LEFT)
+        
+        # Tabulka
+        table_frame = ttk.LabelFrame(main_frame, text="Seznam automobilů", padding=10)
+        table_frame.pack(fill=tk.BOTH, expand=True)
+        
+        self.table = CarTable(table_frame)
+        self.table.pack(fill=tk.BOTH, expand=True)
+    
+    def _refresh_data(self):
+        """Načte data a aktualizuje tabulku."""
+        cars = self.data_service.get_all_cars()
+        
+        # Připravíme data pro tabulku
+        cars_data = [car.to_dict() for car in cars]
+        self.table.refresh(cars_data)
+        
+        # Statistika
+        total_value = sum(car.price for car in cars)
+        self.stats_label.configure(
+            text=f"Počet vozidel: {len(cars)} | Celková hodnota: {total_value:,.0f} Kč".replace(',', ' ')
+        )
+    
+    # NOVÁ METODA - KROK 3
+    def _on_add_car(self):
+        """Handler pro tlačítko Přidat."""
+        def on_save(data):
+            # Vytvoříme nové auto
+            new_car = Car(
+                brand=data['brand'],
+                model=data['model'],
+                year=data['year'],
+                price=data['price'],
+                color=data['color'],
+                mileage=data['mileage']
+            )
+            # Uložíme do JSON
+            self.data_service.save_car(new_car)
+            # Aktualizujeme tabulku
+            self._refresh_data()
+        
+        CarFormDialog(self.root, on_save=on_save)
+    
+    def run(self):
+        self.root.mainloop()
+```
+
+### ✅ TEST KROKU 3 - Spusťte aplikaci a přidejte auto:
+
+```bash
+python main.py
+```
+
+**Testovací postup:**
+
+1. **Klikněte na "➕ Přidat auto"**
+2. **Vyplňte formulář:**
+   - Značka: Audi
+   - Model: A4
+   - Rok: 2022
+   - Cena: 890000
+   - Barva: Šedá
+   - Najeto: 15000
+3. **Klikněte "Uložit"**
+4. **Zkontrolujte:**
+   - Nové auto se objevilo v tabulce
+   - Počet vozidel se zvýšil
+   - Celková hodnota se aktualizovala
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  🚗 Autobazar - MVVM Demo                                  ─ □ X │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  🚗 Autobazar Manager     Počet vozidel: 4 | Celková hodnota: ...│
+│                                                                  │
+│  [➕ Přidat auto]                                                │
+│                                                                  │
+│  ┌─ Seznam automobilů ────────────────────────────────────────┐ │
+│  │  ID │ Značka     │ Model   │ Rok  │ Cena (Kč) │ Barva     │ │
+│  │─────┼────────────┼─────────┼──────┼───────────┼───────────│ │
+│  │  0  │ Škoda      │ Octavia │ 2020 │ 450 000   │ Bílá      │ │
+│  │  1  │ Volkswagen │ Golf    │ 2019 │ 380 000   │ Černá     │ │
+│  │  2  │ BMW        │ 320d    │ 2021 │ 720 000   │ Modrá     │ │
+│  │  3  │ Audi       │ A4      │ 2022 │ 890 000   │ Šedá      │ │ ← NOVÉ!
+│  └─────────────────────────────────────────────────────────────┘ │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Ověření v JSON:** Otevřete `data/cars.json` - měli byste vidět nové auto.
+
+**✅ Pokud můžete přidat auto a vidíte ho v tabulce → KROK 3 je hotový!**
+
+---
+
+## 📋 KROK 4: Editace a mazání automobilů
+
+**Cíl:** Přidat možnost upravit a smazat existující automobily
+
+(Tento krok doplníte jako domácí úkol nebo v další lekci)
+
+**Co přidáme:**
+- Tlačítko "✏️ Upravit" - otevře formulář s daty vybraného auta
+- Tlačítko "🗑️ Smazat" - smaže vybrané auto po potvrzení
+- Výběr řádku v tabulce
+
+---
+
+## 📊 Shrnutí vývoje aplikace
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    POSTUP VÝVOJE - UI FIRST                      │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  KROK 1                          KROK 2                         │
+│  ┌────────────────┐              ┌────────────────┐             │
+│  │ Prázdná        │              │ Data z JSON    │             │
+│  │ tabulka        │─────────────►│ v tabulce      │             │
+│  │                │              │                │             │
+│  └────────────────┘              └────────────────┘             │
+│         │                               │                       │
+│         ▼                               ▼                       │
+│  ┌─────────────┐                 ┌─────────────┐               │
+│  │ TEST: Vidím │                 │ TEST: Vidím │               │
+│  │ prázdnou    │                 │ 3 auta      │               │
+│  │ tabulku? ✓  │                 │ v tabulce? ✓│               │
+│  └─────────────┘                 └─────────────┘               │
+│                                                                  │
+│  KROK 3                          KROK 4                         │
+│  ┌────────────────┐              ┌────────────────┐             │
+│  │ Tlačítko       │              │ Editace +      │             │
+│  │ Přidat auto    │─────────────►│ Mazání         │             │
+│  │                │              │                │             │
+│  └────────────────┘              └────────────────┘             │
+│         │                               │                       │
+│         ▼                               ▼                       │
+│  ┌─────────────┐                 ┌─────────────┐               │
+│  │ TEST: Přidám│                 │ TEST: Můžu  │               │
+│  │ auto a vidím│                 │ upravit a   │               │
+│  │ ho? ✓       │                 │ smazat? ✓   │               │
+│  └─────────────┘                 └─────────────┘               │
+│                                                                  │
+│                        ┌─────────────┐                          │
+│                        │   HOTOVO    │                          │
+│                        │     🎉      │                          │
+│                        └─────────────┘                          │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
 ## 🎨 Přehled použitých Tkinter funkcí a widgetů
 
 V této aplikaci používáme knihovnu **Tkinter** - standardní knihovnu Pythonu pro tvorbu grafického rozhraní (GUI). Zde je přehled všech použitých komponent:
@@ -186,7 +1123,7 @@ from models import Car
 |--------|-------|------|
 | `models/__init__.py` | `from models.car import Car` | Export třídy Car |
 | `viewmodels/__init__.py` | `from viewmodels.car_viewmodel import CarViewModel` | Export ViewModelu |
-| `ui/__init__.py` | `from ui.car_table import CarTable` atd. | Export UI komponent |
+| `view/__init__.py` | `from ui.car_table import CarTable` atd. | Export UI komponent |
 | `data/__init__.py` | `from data.json_service import JsonDataService` | Export datové služby |
 
 ### Vizualizace importů
@@ -200,11 +1137,11 @@ from models import Car
 │    │                                                             │
 │    │  from ui.main_window import MainWindow                     │
 │    │                                                             │
-│    └──► ui/__init__.py                                          │
+│    └──► view/__init__.py                                          │
 │           │                                                      │
 │           │  from ui.main_window import MainWindow              │
 │           │                                                      │
-│           └──► ui/main_window.py                                │
+│           └──► view/main_window.py                                │
 │                  │                                               │
 │                  │  from viewmodels import CarViewModel         │
 │                  │                                               │
@@ -225,26 +1162,132 @@ from models import Car
 
 ## 📁 Struktura projektu
 
+### Jak projekt roste v jednotlivých krocích:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  KROK 1: Prázdná tabulka                                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  Python-tkinter/                                                │
+│  │                                                               │
+│  ├── main.py              ← Vstupní bod                         │
+│  ├── view/                ← VIEW (samostatná okna)              │
+│  │   ├── __init__.py                                            │
+│  │   └── main_window.py   ← Hlavní okno                         │
+│  │                                                               │
+│  └── ui/                  ← KOMPONENTY (znovupoužitelné)        │
+│      ├── __init__.py                                            │
+│      └── car_table.py     ← Komponenta tabulky                  │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│  KROK 2: + JSON data                                            │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  Python-tkinter/                                                │
+│  │                                                               │
+│  ├── main.py                                                    │
+│  ├── view/                                                      │
+│  │   ├── __init__.py                                            │
+│  │   └── main_window.py   ← Načítá JSON                         │
+│  │                                                               │
+│  ├── ui/                                                        │
+│  │   ├── __init__.py                                            │
+│  │   └── car_table.py     ← Přidána metoda refresh()            │
+│  │                                                               │
+│  └── data/                ← NOVÁ SLOŽKA                         │
+│      └── cars.json        ← Testovací data                      │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│  KROK 3: + Model Car + Přidávání                                │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  Python-tkinter/                                                │
+│  │                                                               │
+│  ├── main.py                                                    │
+│  │                                                               │
+│  ├── models/              ← NOVÁ SLOŽKA                         │
+│  │   ├── __init__.py                                            │
+│  │   └── car.py           ← Třída Car                           │
+│  │                                                               │
+│  ├── view/                                                      │
+│  │   ├── __init__.py                                            │
+│  │   └── main_window.py   ← Přidáno tlačítko "Přidat"           │
+│  │                                                               │
+│  ├── ui/                                                        │
+│  │   ├── __init__.py                                            │
+│  │   ├── car_table.py                                           │
+│  │   └── car_form.py      ← NOVÝ - formulář                     │
+│  │                                                               │
+│  └── data/                                                      │
+│      ├── __init__.py      ← NOVÝ                                │
+│      ├── json_service.py  ← NOVÝ - služba pro JSON              │
+│      └── cars.json                                              │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│  KROK 4: + Editace + Mazání + ViewModel (finální verze)         │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  Python-tkinter/                                                │
+│  │                                                               │
+│  ├── main.py                                                    │
+│  │                                                               │
+│  ├── models/              ← MODEL                               │
+│  │   ├── __init__.py                                            │
+│  │   └── car.py                                                 │
+│  │                                                               │
+│  ├── viewmodels/          ← VIEWMODEL (nová složka)             │
+│  │   ├── __init__.py                                            │
+│  │   └── car_viewmodel.py ← Logika aplikace                     │
+│  │                                                               │
+│  ├── view/                ← VIEW (okna)                         │
+│  │   ├── __init__.py                                            │
+│  │   └── main_window.py   ← + Upravit, Smazat                   │
+│  │                                                               │
+│  ├── ui/                  ← UI KOMPONENTY                       │
+│  │   ├── __init__.py                                            │
+│  │   ├── car_table.py     ← + výběr řádku                       │
+│  │   └── car_form.py      ← + editace                           │
+│  │                                                               │
+│  └── data/                ← DATOVÁ VRSTVA                       │
+│      ├── __init__.py                                            │
+│      ├── json_service.py                                        │
+│      └── cars.json                                              │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Finální struktura projektu:
+
 ```
 Python-tkinter/
 │
 ├── main.py                 # Vstupní bod aplikace
 │
-├── models/                 # Datové modely (M ve MVVM)
+├── models/                 # MODEL - Datové modely
 │   ├── __init__.py
 │   └── car.py             # Třída Car
 │
-├── viewmodels/            # Logika aplikace (VM ve MVVM)
+├── viewmodels/            # VIEWMODEL - Logika aplikace
 │   ├── __init__.py
 │   └── car_viewmodel.py   # ViewModel pro automobily
 │
-├── ui/                    # Uživatelské rozhraní (V ve MVVM)
+├── view/                  # VIEW - Samostatná okna
 │   ├── __init__.py
-│   ├── car_table.py       # Komponenta tabulky
-│   ├── car_form.py        # Dialogové okno formuláře
 │   └── main_window.py     # Hlavní okno aplikace
 │
-├── data/                  # Datová vrstva
+├── ui/                    # UI KOMPONENTY - Znovupoužitelné prvky
+│   ├── __init__.py
+│   ├── car_table.py       # Komponenta tabulky
+│   └── car_form.py        # Dialogové okno formuláře
+│
+├── data/                  # DATOVÁ VRSTVA
 │   ├── __init__.py
 │   ├── json_service.py    # Služba pro práci s JSON
 │   └── cars.json          # Soubor s daty
@@ -301,7 +1344,7 @@ Nejprve vytvoříme adresářovou strukturu:
 
 ```
 models/
-ui/
+view/
 viewmodels/
 data/
 ```

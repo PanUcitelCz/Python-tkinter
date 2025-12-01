@@ -1,7 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
-from typing import Callable, List
-from models.car import Car
+from typing import Callable, List, Any
 
 
 class CarTable(ttk.Frame):
@@ -109,12 +108,12 @@ class CarTable(ttk.Frame):
             if selected is not None:
                 self.on_select(selected)
     
-    def refresh(self, cars: List[Car]):
+    def refresh(self, cars: List[Any]):
         """
         Obnoví data v tabulce.
         
         Args:
-            cars: Seznam automobilů k zobrazení
+            cars: Seznam objektů s atributy (id, brand, model, year, price, color, mileage)
         """
         for item in self.tree.get_children():
             self.tree.delete(item)
