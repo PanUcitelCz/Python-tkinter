@@ -125,7 +125,7 @@ Vytvoříme aplikaci pro správu autobazaru, která umožní:
 ### 1.1 Vytvoříme soubor `main.py`:
 
 ```python
-from ui.main_window import MainWindow
+from view.main_window import MainWindow
 
 
 def main():
